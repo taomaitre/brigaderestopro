@@ -61,6 +61,12 @@ if (q.get('ft') === '1') {
   identite.listes = { ...(identite.listes || {}), fiches: [base('g1', 'Lasagne – Montage & Envoi', 'Plat'), base('g2', 'Burger Le Bacon', 'Burger'), base('g3', 'Margherita', 'Pizza')] };
   identite.gestionListes = { ...(identite.gestionListes || {}), fiches: { persister: async (avant, apres) => { window.__persist = apres; return null; } } };
 }
+// ?allg=1 : deux fiches FICTIVES, une aux allergènes confirmés, une « à confirmer » (import non vérifié) — tableau des allergènes.
+if (q.get('allg') === '1') {
+  const f = (id, nom, conf, all, note) => ({ id, nom, code: 'FT-' + id, categorie: 'Plat', type: 'recette', allergenes: all, allergenesConfirmes: conf, noteAllergenes: note, ingredients: [], preparation: [] });
+  identite.listes = { ...(identite.listes || {}), fiches: [f('a1', 'Plat confirmé', true, ['Lait'], ''), f('a2', 'Plat à confirmer', false, ['Gluten', 'Lait'], 'Traces possibles : Soja, Sésame. Ingrédients à confirmer : pain.')] };
+  identite.gestionListes = { ...(identite.gestionListes || {}), fiches: { persister: async (avant, apres) => { window.__persist = apres; return null; } } };
+}
 // ?inv=1 : historique des inventaires FICTIF (deux inventaires) ; l'enregistrement est gardé dans window.__inv.
 if (q.get('inv') === '1') {
   const fake = [{ id: 'i2', date: '2026-10-31', libelle: '', nbProduits: 196, valeurTotale: 4398.74 }, { id: 'i1', date: '2026-09-30', libelle: '', nbProduits: 190, valeurTotale: 4100 }];

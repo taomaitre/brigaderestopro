@@ -137,6 +137,11 @@ const R = [
   ["Visuel : Historique de la journée en bas des Tâches du jour", /if \(tab === "taches"\) return <BarreChef bas centre/, true],
   ["Visuel : catégories du Stock et des Étiquettes sur fond blanc avec pastille", /const styleBoutonCategorie = /, true],
   ["Visuel : « En cours » en premier sur téléphone (cuisson)", /enCours\.length \|\| resultatCuisson \? "order-first xl:order-none"/, true],
+  // Allergènes des fiches non confirmées (décision de Loïc, 20/12) : affichés « à confirmer », plus jamais cachés.
+  ["Allergènes : une fiche non confirmée n'est plus cachée du tableau", /if \(f\.allergenesConfirmes === false\) return;/, false],
+  ["Allergènes : plat à confirmer = « ? » au lieu de « ne contient pas »", /x\.aConfirmer \? \{ \.\.\.lu, etats: lu\.etats\.map\(\(e\) => \(e === "n" \? "q" : e\)\) \}/, true],
+  ["Allergènes : bouton du chef pour confirmer après lecture des étiquettes", /J'ai vérifié les étiquettes : confirmer ces allergènes/, true],
+  ["Allergènes : mention « (à confirmer) » dans le dossier de contrôle", /f\.allergenesConfirmes === false && t !== "À renseigner" \? `\$\{t\} \(à confirmer\)`/, true],
 ];
 // Nom de l'ancien exploitant : remplacé par « macuisine » partout (demande de Loïc, 25/11). Écrit en morceaux pour ne pas figurer ici.
 {
