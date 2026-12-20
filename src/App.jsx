@@ -13750,7 +13750,9 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
         </div>
       </Card>
 
-      <div className="mb-2"><BoutonsExport titre={mode === "plats" ? "Allergènes — plats" : "Allergènes — produits"} colonnes={[mode === "plats" ? "Plat" : "Produit", "Catégorie", "Allergènes"]} lignes={visibles.map((x) => [x.nom, x.categorie, (x.texte || "") + (x.aConfirmer ? " (à confirmer)" : "")])} /></div>
+      <div className="mb-2"><BoutonsExport titre={mode === "plats" ? "Allergènes — plats" : "Allergènes — produits"} colonnes={[mode === "plats" ? "Plat" : "Produit", "Catégorie", "Allergènes"]} lignes={visibles.map((x) => [x.nom, x.categorie, (x.texte || "") + (x.aConfirmer ? " (à confirmer)" : "")])}
+        htmlImpression={() => htmlGrilleAllergenes(mode === "plats" ? "Allergènes — plats" : "Allergènes — produits", mode === "plats" ? "Plat" : "Produit", ordonnerPourImpression(visibles, regrouper ? categories : null), regrouper)}
+        feuilleExcel={(XLSX) => feuilleGrilleAllergenes(XLSX, mode === "plats" ? "Plat" : "Produit", ordonnerPourImpression(visibles, regrouper ? categories : null))} /></div>
 
       <div className="bg-white border border-[var(--cadre)] rounded-xl overflow-auto" style={{ maxHeight: "72vh" }}>
         <table className="text-sm" style={{ borderCollapse: "separate", borderSpacing: 0, minWidth: 1230, width: "100%" }}>
@@ -13833,13 +13835,71 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
   );
 }
 
+// Impression du tableau des allergènes tel qu'à l'écran (demande de Loïc, 20/12) : A4 paysage, 14 colonnes,
+// pastilles de couleur, catégories, en-tête répété sur chaque page. Sert aussi au PDF et au Word.
+const ordonnerPourImpression = (liste, categories) => (categories ? categories.flatMap((c) => liste.filter((x) => x.categorie === c)) : liste);
+const ETAT_IMPRESSION = {
+  c: { lib: "Contient", html: '<span class="p c">✓</span>' },
+  t: { lib: "Traces", html: '<span class="p t">–</span>' },
+  n: { lib: "", html: '<span class="p n"></span>' },
+  q: { lib: "?", html: '<span class="p q">?</span>' },
+};
+function htmlGrilleAllergenes(titre, libNom, liste, regrouper) {
+  const esc = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const tete = `<tr><th class="nom">${esc(libNom)}</th>${ALLERGENES_14.map((a, i) => `<th style="background:${COULEURS_ALLERGENES_COL[i]}"><span class="ic">${ICONES_ALLERGENES[a] || ""}</span><br>${esc(a)}</th>`).join("")}</tr>`;
+  let cat = null; const corps = [];
+  liste.forEach((x) => {
+    if (regrouper && x.categorie !== cat) { cat = x.categorie; corps.push(`<tr class="cat"><td colspan="15">${esc(cat)}</td></tr>`); }
+    corps.push(`<tr><td class="nom">${esc(x.nom)}${x.aConfirmer ? ' <span class="ac">à confirmer</span>' : ""}</td>${ALLERGENES_14.map((a, i) => `<td class="e">${ETAT_IMPRESSION[x.lu.etats[i]] ? ETAT_IMPRESSION[x.lu.etats[i]].html : ""}</td>`).join("")}</tr>`);
+  });
+  const date = new Date().toLocaleDateString("fr-FR");
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(titre)}</title><style>
+@page { size: A4 landscape; margin: 8mm; }
+@page Section1 { size: 841.9pt 595.3pt; mso-page-orientation: landscape; margin: 22pt; }
+div.Section1 { page: Section1; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Arial, sans-serif; color: #1C1917; margin: 0; }
+h1 { font-size: 15pt; margin: 0 0 2mm; }
+.sous { font-size: 8.5pt; color: #555; margin: 0 0 3mm; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th { color: #fff; font-size: 7.5pt; font-weight: bold; padding: 3px 1px; border: 1px solid #fff; text-align: center; line-height: 1.15; }
+th.nom { background: #334155; width: 22%; text-align: left; padding-left: 6px; font-size: 9pt; }
+.ic { font-size: 11pt; }
+td { border: 1px solid #D6D3D1; height: 20px; }
+td.nom { font-size: 9pt; font-weight: bold; padding: 2px 6px; }
+td.e { text-align: center; }
+tr.cat td { background: #2C5F8A; color: #fff; font-weight: bold; font-size: 9pt; padding: 3px 6px; text-transform: uppercase; }
+.p { display: inline-block; width: 15px; height: 15px; line-height: 15px; border-radius: 50%; font-size: 10px; font-weight: bold; text-align: center; }
+.p.c { background: #DC2626; color: #fff; }
+.p.t { background: #F59E0B; color: #fff; }
+.p.n { border: 1.5px solid #16A34A; width: 12px; height: 12px; }
+.p.q { border: 1.5px dashed #78716C; color: #57534E; width: 12px; height: 12px; line-height: 12px; }
+.ac { font-size: 7.5pt; font-weight: bold; color: #8F4506; background: #FFF1D6; padding: 0 4px; border-radius: 6px; }
+.leg { font-size: 8pt; margin-top: 3mm; }
+.leg span.l { margin-right: 14px; }
+</style></head><body><div class="Section1"><h1>${esc(titre)}</h1>
+<p class="sous">Établi le ${esc(date)} — les 14 allergènes à déclarer (règlement (UE) n° 1169/2011, annexe II ; décret n° 2015-447). L'étiquette du produit fait foi.</p>
+<table><thead>${tete}</thead><tbody>${corps.join("")}</tbody></table>
+<p class="leg"><span class="l">${ETAT_IMPRESSION.c.html} Contient</span><span class="l">${ETAT_IMPRESSION.t.html} Peut contenir (traces)</span><span class="l">${ETAT_IMPRESSION.n.html} Ne contient pas</span><span class="l">${ETAT_IMPRESSION.q.html} Non renseigné ou à confirmer : ne jamais annoncer « sans »</span></p>
+</div></body></html>`;
+}
+function feuilleGrilleAllergenes(XLSX, libNom, liste) {
+  const lignes = [[libNom, "Catégorie", ...ALLERGENES_14, "État"], ...liste.map((x) => [x.nom, x.categorie, ...x.lu.etats.map((e) => (ETAT_IMPRESSION[e] ? ETAT_IMPRESSION[e].lib : "")), x.aConfirmer ? "À confirmer" : x.lu.vide ? "Non renseigné" : ""])];
+  const ws = XLSX.utils.aoa_to_sheet(lignes);
+  ws["!cols"] = [{ wch: 34 }, { wch: 18 }, ...ALLERGENES_14.map(() => ({ wch: 9 })), { wch: 14 }];
+  ws["!pageSetup"] = { orientation: "landscape", paperSize: 9, fitToWidth: 1, fitToHeight: 0 };
+  return ws;
+}
+
 const COULEURS_ALLERGENES_COL = ["#B7791F", "#D35400", "#C9A227", "#2874A6", "#8D6E4B", "#6B8E23", "#5B7DB1", "#A0522D", "#16A085", "#B8A100", "#7D9B3A", "#8E7CC3", "#8E44AD", "#117A65"].map((c) => foncerPourTexte(c)); // foncées pour que le texte blanc se lise
 const COULEURS_CATEGORIES_ALLG = ["#2874A6", "#16A085", "#D35400", "#8E44AD", "#B7950B", "#117A65", "#5D6D7E", "#0E7490"];
 
-function BoutonsExport({ titre, colonnes, lignes }) {
+function BoutonsExport({ titre, colonnes, lignes, htmlImpression, feuilleExcel }) {
   const [message, setMessage] = useState("");
   const esc = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const html = () => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font-family:Arial,sans-serif;padding:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#eee}</style></head><body><h1>${esc(titre)}</h1><table><thead><tr>${colonnes.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${lignes.map((l) => `<tr>${l.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+  const html = () => htmlImpression ? htmlImpression() : `<!doctype html><html><head><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font-family:Arial,sans-serif;padding:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#eee}</style></head><body><h1>${esc(titre)}</h1><table><thead><tr>${colonnes.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${lignes.map((l) => `<tr>${l.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
   const imprimer = () => {
     const fr = document.createElement("iframe");
     fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
@@ -13852,7 +13912,9 @@ function BoutonsExport({ titre, colonnes, lignes }) {
   const excel = async () => {
     try {
       const XLSX = await import("xlsx");
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([colonnes, ...lignes]), "Tableau");
+      const wb = XLSX.utils.book_new();
+      const ws = feuilleExcel ? feuilleExcel(XLSX) : XLSX.utils.aoa_to_sheet([colonnes, ...lignes]);
+      XLSX.utils.book_append_sheet(wb, ws, "Tableau");
       XLSX.writeFile(wb, `${nomFichier}.xlsx`); setMessage("Fichier Excel téléchargé.");
     } catch (e) { setMessage("Export Excel impossible ici."); }
   };

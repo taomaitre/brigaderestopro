@@ -141,6 +141,8 @@ const R = [
   ["Allergènes : une fiche non confirmée n'est plus cachée du tableau", /if \(f\.allergenesConfirmes === false\) return;/, false],
   ["Allergènes : plat à confirmer = « ? » au lieu de « ne contient pas »", /x\.aConfirmer \? \{ \.\.\.lu, etats: lu\.etats\.map\(\(e\) => \(e === "n" \? "q" : e\)\) \}/, true],
   ["Allergènes : bouton du chef pour confirmer après lecture des étiquettes", /J'ai vérifié les étiquettes : confirmer ces allergènes/, true],
+  ["Allergènes : impression du tableau entier en A4 paysage (14 colonnes, pastilles)", /@page \{ size: A4 landscape; margin: 8mm; \}/, true],
+  ["Allergènes : Excel avec une colonne par allergène", /\[libNom, "Catégorie", \.\.\.ALLERGENES_14, "État"\]/, true],
   ["Allergènes : mention « (à confirmer) » dans le dossier de contrôle", /f\.allergenesConfirmes === false && t !== "À renseigner" \? `\$\{t\} \(à confirmer\)`/, true],
 ];
 // Nom de l'ancien exploitant : remplacé par « macuisine » partout (demande de Loïc, 25/11). Écrit en morceaux pour ne pas figurer ici.
