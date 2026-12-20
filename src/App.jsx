@@ -5063,7 +5063,7 @@ function GestionComptesEquipe({ employees, currentUserId, gestion, logActivity, 
   );
 }
 
-function Controle({ slotMenuParam, onQuitterParam, ouvrirPlanning, planningParam, ecranPlanningParam, fermerPlanningParam, modeParametrage, modeHistorique, cibleInit, onCibleOuverte, exporterSauvegarde, produitAOuvrirInit, onProduitOuvert, remplacantsChef, setRemplacantsChef, commandesHistorique, setProduits, setEquipementsFroid, catalogueMaintienChaud, setCatalogueMaintienChaud, gestionComptes, chargerPlanDepart, employees, setEmployees, tasks, activityLog, tempLogs, huileTests, refroidissements, setRefroidissements, cuissons, preparations, produits, cleaning, setCleaning, protocolesNettoyage, setProtocolesNettoyage, zonesNettoyage, setZonesNettoyage, shifts, setShifts, reservations, cartes, setCartes, setTab, creerEtiquetteDlc, notificationsFournisseur, setNotificationsFournisseur, emailsFournisseurs, setEmailsFournisseurs, alertesControle, setAlertesControle, toggleTask, currentUserId, logActivity, relevesFroid, equipementsFroid, surveillancesFroid, stock, setStock, remarquesChef, setRemarquesChef, alertesRappelConso, dernierControleRappelConso, rappelConsoEnCours, onVerifierRappelConso, traiterAlerteRappelConso, majAlerteRappelConso, ajouterAlerteRappelManuelle, receptions, setReceptions, entriesMaintienChaud, fiches, allergenesPlats, setAllergenesPlats, allergenesProduits, setAllergenesProduits, origineProduits, setOrigineProduits, allergenesStandard, setAllergenesStandard, origineStandard, setOrigineStandard, produitsLotException, setProduitsLotException, declarationsTiac, setDeclarationsTiac, fichesCustom, setFichesCustom, stockCatalogue, fournisseursCatalogue, gestionCatalogue, reglagesEtablissement, demandesAjout, signalerAjout }) {
+function Controle({ slotMenuParam, onQuitterParam, ouvrirPlanning, planningParam, ecranPlanningParam, fermerPlanningParam, modeParametrage, modeHistorique, cibleInit, onCibleOuverte, exporterSauvegarde, produitAOuvrirInit, onProduitOuvert, remplacantsChef, setRemplacantsChef, commandesHistorique, setProduits, setEquipementsFroid, catalogueMaintienChaud, setCatalogueMaintienChaud, gestionComptes, chargerPlanDepart, employees, setEmployees, tasks, activityLog, tempLogs, huileTests, refroidissements, setRefroidissements, cuissons, preparations, produits, cleaning, setCleaning, protocolesNettoyage, setProtocolesNettoyage, zonesNettoyage, setZonesNettoyage, shifts, setShifts, reservations, cartes, setCartes, setTab, creerEtiquetteDlc, notificationsFournisseur, setNotificationsFournisseur, emailsFournisseurs, setEmailsFournisseurs, alertesControle, setAlertesControle, toggleTask, currentUserId, logActivity, relevesFroid, equipementsFroid, surveillancesFroid, stock, setStock, remarquesChef, setRemarquesChef, alertesRappelConso, dernierControleRappelConso, rappelConsoEnCours, onVerifierRappelConso, traiterAlerteRappelConso, majAlerteRappelConso, ajouterAlerteRappelManuelle, receptions, setReceptions, entriesMaintienChaud, fiches, allergenesPlats, setAllergenesPlats, confirmerAllergenesPlat, allergenesProduits, setAllergenesProduits, origineProduits, setOrigineProduits, allergenesStandard, setAllergenesStandard, origineStandard, setOrigineStandard, produitsLotException, setProduitsLotException, declarationsTiac, setDeclarationsTiac, fichesCustom, setFichesCustom, stockCatalogue, fournisseursCatalogue, gestionCatalogue, reglagesEtablissement, demandesAjout, signalerAjout }) {
   // "Contrôle" et "Gestion" ne sont plus deux icônes séparées sur l'écran d'accueil : une seule
   // icône "Contrôle & Gestion" y mène, et ce bouton à bascule choisit la section à l'intérieur.
   const [sectionActive, setSectionActive] = useState(null);
@@ -5911,7 +5911,8 @@ function Controle({ slotMenuParam, onQuitterParam, ouvrirPlanning, planningParam
       {sousEcran === "allergenes" && (
         <div className="mb-6">
           <TableauAllergenes
-            plats={(fiches || []).map((f) => ({ nom: f.nom, categorie: f.categorie, texte: allergenesPlats[f.nom] || "", ingredients: (f.ingredients || []).map((i) => i.nom || "") }))}
+            plats={(fiches || []).map((f) => ({ nom: f.nom, categorie: f.categorie, texte: allergenesPlats[f.nom] || "", ingredients: (f.ingredients || []).map((i) => i.nom || ""), aConfirmer: f.allergenesConfirmes === false, noteAllergenes: f.noteAllergenes || "" }))}
+            confirmerPlat={confirmerAllergenesPlat ? (x, texte) => confirmerAllergenesPlat(x.nom, texte) : undefined}
             produits={stock.map((x) => ({ nom: x.nom, categorie: x.categorie, texte: allergenesProduits[x.nom] || "", ingredients: [] }))}
             lotException={produitsLotException}
             ecrirePlat={(x, texte) => setAllergenesPlats({ ...allergenesPlats, [x.nom]: texte })}
@@ -7741,7 +7742,7 @@ function ComplementsControle({ debut, fin, receptions, alertes, rappels, declara
       {(() => { const pd = platsPourDossier(cartes, fiches, fin < aujourdhui ? fin : aujourdhui); return (<>
       <Titre>{pd.depuisCarte ? `Allergènes des plats de la carte${pd.nomCarte ? ` « ${pd.nomCarte} »` : ""}` : "Allergènes des plats"} (14 allergènes réglementaires)</Titre>
       <Tab cols={["Plat", "Allergènes présents"]} vide="Aucun plat."
-        lignes={pd.noms.map((nom) => [nom, (allergenesPlats && allergenesPlats[nom]) || "À renseigner"])} />
+        lignes={pd.noms.map((nom) => { const f = (fiches || []).find((x) => x.nom === nom); const t = (allergenesPlats && allergenesPlats[nom]) || "À renseigner"; return [nom, f && f.allergenesConfirmes === false && t !== "À renseigner" ? `${t} (à confirmer)` : t]; })} />
       </>); })()}
 
       <Titre>Origine des viandes et produits</Titre>
@@ -11131,6 +11132,8 @@ function FicheDetail({ fiche, onBack, onDemarrerRefroidissement, onDemarrerCuiss
               </span>
             ))}
           </div>
+          {fiche.allergenesConfirmes === false && <p className="text-xs font-semibold mt-2" style={{ color: "#8F4506" }}>À confirmer : repris des étiquettes, pas encore vérifié par le chef (Suivi et contrôle › Allergènes).</p>}
+          {fiche.allergenesConfirmes === false && fiche.noteAllergenes && <p className="text-xs text-[var(--steel)] mt-1">{fiche.noteAllergenes}</p>}
         </ZoneFiche>
       )}
         </div>
@@ -13567,6 +13570,14 @@ function allergeneDeMot(mot) {
   return ALLERGENES_14.findIndex((a) => ((ALLERGENES_MOTS_CLES.find((k) => k[0] === a) || [a, []])[1]).some((m) => n.includes(normAllg(m).trim())));
 }
 
+// Texte des allergènes d'une fiche importée : sa liste + les traces écrites dans sa note (« Traces possibles : Soja, Sésame. »).
+function texteAllergenesDeFiche(f) {
+  const contient = (f.allergenes || []).filter(Boolean);
+  const m = /Traces possibles\s*:\s*([^.]*)/i.exec(f.noteAllergenes || "");
+  const traces = m ? m[1].split(/,|\bet\b/).map((t) => ALLERGENES_14[allergeneDeMot(t.trim())]).filter((a) => a && !contient.includes(a)) : [];
+  return [contient.join(", "), traces.length ? `traces : ${[...new Set(traces)].join(", ")}` : ""].filter(Boolean).join(" ; ");
+}
+
 // Lit le texte enregistré (ex. « Gluten, Lait ; traces : Œufs ») : contient / traces / autres mots conservés tels quels.
 function lireAllergenes(texte) {
   const t = String(texte || "").trim();
@@ -13621,7 +13632,7 @@ function PastilleAllergene({ etat, onClick, lecture }) {
   );
 }
 
-function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrireProduit, lotException }) {
+function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrireProduit, lotException, confirmerPlat }) {
   const [mode, setMode] = useState("plats");
   const [recherche, setRecherche] = useState("");
   const [regrouper, setRegrouper] = useState(true);
@@ -13633,7 +13644,8 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
 
   const jeu = mode === "plats" ? plats : produits;
   const categories = [...new Set(jeu.map((x) => x.categorie || "Sans catégorie"))].sort((a, b) => a.localeCompare(b, "fr"));
-  const lignes = jeu.map((x) => ({ ...x, categorie: x.categorie || "Sans catégorie", lu: lireAllergenes(x.texte) }));
+  // Plat « à confirmer » : ce qui n'est pas indiqué n'est pas vérifié → « ? » (non renseigné), jamais « ne contient pas ».
+  const lignes = jeu.map((x) => { const lu = lireAllergenes(x.texte); return { ...x, categorie: x.categorie || "Sans catégorie", lu: x.aConfirmer ? { ...lu, etats: lu.etats.map((e) => (e === "n" ? "q" : e)) } : lu }; });
 
   const motsRecherche = (q) => {
     const m = normAllg(q).match(/^(sans|avec)\s+(.+)$/);
@@ -13648,6 +13660,7 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
     if (statut === "complet" && x.lu.vide) return false;
     if (statut === "incomplet" && !x.lu.vide) return false;
     if (statut === "traces" && !e.includes("t")) return false;
+    if (statut === "aconfirmer" && !x.aConfirmer) return false;
     for (const [i, m] of Object.entries(filtres)) {
       if (m === "sans" && (e[i] === "c" || e[i] === "q")) return false;
       if (m === "avec" && e[i] !== "c") return false;
@@ -13677,7 +13690,7 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
     ecrire(x, ecrireAllergenes(etats, x.lu.autres, true));
   };
   const effacer = (x) => ecrire(x, "");
-  const confirmerAucun = (x) => ecrire(x, "Aucun");
+  const confirmerAucun = (x) => { ecrire(x, "Aucun"); if (mode === "plats" && x.aConfirmer && confirmerPlat) confirmerPlat(x, "Aucun"); };
 
   const filtresActifs = Object.keys(filtres).length > 0 || recherche || categorie || statut;
   const nouveauFiltre = (i) => setFiltres((f) => { const n = { ...f }; if (!n[i]) n[i] = "sans"; else if (n[i] === "sans") n[i] = "avec"; else delete n[i]; return n; });
@@ -13708,6 +13721,7 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
             <option value="complet">Renseigné</option>
             <option value="incomplet">À compléter (non renseigné)</option>
             <option value="traces">Avec traces</option>
+            {mode === "plats" && <option value="aconfirmer">À confirmer (étiquettes à vérifier)</option>}
           </select>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 mt-3">
@@ -13736,7 +13750,9 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
         </div>
       </Card>
 
-      <div className="mb-2"><BoutonsExport titre={mode === "plats" ? "Allergènes — plats" : "Allergènes — produits"} colonnes={[mode === "plats" ? "Plat" : "Produit", "Catégorie", "Allergènes"]} lignes={visibles.map((x) => [x.nom, x.categorie, x.texte || ""])} /></div>
+      <div className="mb-2"><BoutonsExport titre={mode === "plats" ? "Allergènes — plats" : "Allergènes — produits"} colonnes={[mode === "plats" ? "Plat" : "Produit", "Catégorie", "Allergènes"]} lignes={visibles.map((x) => [x.nom, x.categorie, (x.texte || "") + (x.aConfirmer ? " (à confirmer)" : "")])}
+        htmlImpression={() => htmlGrilleAllergenes(mode === "plats" ? "Allergènes — plats" : "Allergènes — produits", mode === "plats" ? "Plat" : "Produit", ordonnerPourImpression(visibles, regrouper ? categories : null), regrouper)}
+        feuilleExcel={(XLSX) => feuilleGrilleAllergenes(XLSX, mode === "plats" ? "Plat" : "Produit", ordonnerPourImpression(visibles, regrouper ? categories : null))} /></div>
 
       <div className="bg-white border border-[var(--cadre)] rounded-xl overflow-auto" style={{ maxHeight: "72vh" }}>
         <table className="text-sm" style={{ borderCollapse: "separate", borderSpacing: 0, minWidth: 1230, width: "100%" }}>
@@ -13777,6 +13793,7 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
                           <td className="px-3 py-1.5 bg-white" style={{ position: "sticky", left: 0, zIndex: 2, borderBottom: "1px solid var(--cadre)", borderRight: "1px solid var(--cadre)" }}>
                             <button type="button" onClick={() => setOuvert((o) => ({ ...o, [cle]: !o[cle] }))} className="text-left font-semibold text-[var(--ink)]">{x.nom}</button>
                             {x.lu.vide && <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#FFF1D6", color: "#8F4506" }}>à compléter</span>}
+                            {x.aConfirmer && !x.lu.vide && <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#FFF1D6", color: "#8F4506" }}>à confirmer</span>}
                             {lotException && lotException[x.nom] && <span className="ml-2 text-xs px-1.5 py-0.5 rounded-full bg-[var(--warn-soft)] text-[var(--warn)]">variable selon le lot</span>}
                           </td>
                           {ALLERGENES_14.map((a, i) => (
@@ -13792,8 +13809,11 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
                               <p className="mt-1">Texte enregistré : {x.texte ? x.texte : "Aucune information donnée ni confirmée — à renseigner."}</p>
                               {mode === "plats" && <p className="mt-1">D'après les ingrédients de la fiche : {derives.length ? derives.join(" · ") : "aucun ingrédient ne correspond à un allergène connu (ou aucun ingrédient relié)."}</p>}
                               {x.lu.autres.length > 0 && <p className="mt-1">Autres mentions conservées : {x.lu.autres.join(", ")}</p>}
+                              {x.aConfirmer && <p className="mt-1 font-semibold" style={{ color: "#8F4506" }}>À confirmer : allergènes repris des étiquettes, pas encore vérifiés par le chef. Les « ? » ne sont pas vérifiés : ne jamais annoncer « sans » à un client tant que ce n'est pas confirmé.</p>}
+                              {x.aConfirmer && x.noteAllergenes && <p className="mt-1">Note de la fiche : {x.noteAllergenes}</p>}
                               {!lectureSeule && (
                                 <div className="flex flex-wrap gap-2 mt-2">
+                                  {mode === "plats" && x.aConfirmer && confirmerPlat && !x.lu.vide && <Button onClick={() => confirmerPlat(x, x.texte)}>J'ai vérifié les étiquettes : confirmer ces allergènes</Button>}
                                   <Button variant="ghost" onClick={() => confirmerAucun(x)}>Confirmer : aucun allergène</Button>
                                   <Button variant="ghost" onClick={() => effacer(x)}>Remettre « non renseigné »</Button>
                                 </div>
@@ -13815,13 +13835,71 @@ function TableauAllergenes({ plats, produits, lectureSeule, ecrirePlat, ecrirePr
   );
 }
 
+// Impression du tableau des allergènes tel qu'à l'écran (demande de Loïc, 20/12) : A4 paysage, 14 colonnes,
+// pastilles de couleur, catégories, en-tête répété sur chaque page. Sert aussi au PDF et au Word.
+const ordonnerPourImpression = (liste, categories) => (categories ? categories.flatMap((c) => liste.filter((x) => x.categorie === c)) : liste);
+const ETAT_IMPRESSION = {
+  c: { lib: "Contient", html: '<span class="p c">✓</span>' },
+  t: { lib: "Traces", html: '<span class="p t">–</span>' },
+  n: { lib: "", html: '<span class="p n"></span>' },
+  q: { lib: "?", html: '<span class="p q">?</span>' },
+};
+function htmlGrilleAllergenes(titre, libNom, liste, regrouper) {
+  const esc = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const tete = `<tr><th class="nom">${esc(libNom)}</th>${ALLERGENES_14.map((a, i) => `<th style="background:${COULEURS_ALLERGENES_COL[i]}"><span class="ic">${ICONES_ALLERGENES[a] || ""}</span><br>${esc(a)}</th>`).join("")}</tr>`;
+  let cat = null; const corps = [];
+  liste.forEach((x) => {
+    if (regrouper && x.categorie !== cat) { cat = x.categorie; corps.push(`<tr class="cat"><td colspan="15">${esc(cat)}</td></tr>`); }
+    corps.push(`<tr><td class="nom">${esc(x.nom)}${x.aConfirmer ? ' <span class="ac">à confirmer</span>' : ""}</td>${ALLERGENES_14.map((a, i) => `<td class="e">${ETAT_IMPRESSION[x.lu.etats[i]] ? ETAT_IMPRESSION[x.lu.etats[i]].html : ""}</td>`).join("")}</tr>`);
+  });
+  const date = new Date().toLocaleDateString("fr-FR");
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(titre)}</title><style>
+@page { size: A4 landscape; margin: 8mm; }
+@page Section1 { size: 841.9pt 595.3pt; mso-page-orientation: landscape; margin: 22pt; }
+div.Section1 { page: Section1; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Arial, sans-serif; color: #1C1917; margin: 0; }
+h1 { font-size: 15pt; margin: 0 0 2mm; }
+.sous { font-size: 8.5pt; color: #555; margin: 0 0 3mm; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th { color: #fff; font-size: 7.5pt; font-weight: bold; padding: 3px 1px; border: 1px solid #fff; text-align: center; line-height: 1.15; }
+th.nom { background: #334155; width: 22%; text-align: left; padding-left: 6px; font-size: 9pt; }
+.ic { font-size: 11pt; }
+td { border: 1px solid #D6D3D1; height: 20px; }
+td.nom { font-size: 9pt; font-weight: bold; padding: 2px 6px; }
+td.e { text-align: center; }
+tr.cat td { background: #2C5F8A; color: #fff; font-weight: bold; font-size: 9pt; padding: 3px 6px; text-transform: uppercase; }
+.p { display: inline-block; width: 15px; height: 15px; line-height: 15px; border-radius: 50%; font-size: 10px; font-weight: bold; text-align: center; }
+.p.c { background: #DC2626; color: #fff; }
+.p.t { background: #F59E0B; color: #fff; }
+.p.n { border: 1.5px solid #16A34A; width: 12px; height: 12px; }
+.p.q { border: 1.5px dashed #78716C; color: #57534E; width: 12px; height: 12px; line-height: 12px; }
+.ac { font-size: 7.5pt; font-weight: bold; color: #8F4506; background: #FFF1D6; padding: 0 4px; border-radius: 6px; }
+.leg { font-size: 8pt; margin-top: 3mm; }
+.leg span.l { margin-right: 14px; }
+</style></head><body><div class="Section1"><h1>${esc(titre)}</h1>
+<p class="sous">Établi le ${esc(date)} — les 14 allergènes à déclarer (règlement (UE) n° 1169/2011, annexe II ; décret n° 2015-447). L'étiquette du produit fait foi.</p>
+<table><thead>${tete}</thead><tbody>${corps.join("")}</tbody></table>
+<p class="leg"><span class="l">${ETAT_IMPRESSION.c.html} Contient</span><span class="l">${ETAT_IMPRESSION.t.html} Peut contenir (traces)</span><span class="l">${ETAT_IMPRESSION.n.html} Ne contient pas</span><span class="l">${ETAT_IMPRESSION.q.html} Non renseigné ou à confirmer : ne jamais annoncer « sans »</span></p>
+</div></body></html>`;
+}
+function feuilleGrilleAllergenes(XLSX, libNom, liste) {
+  const lignes = [[libNom, "Catégorie", ...ALLERGENES_14, "État"], ...liste.map((x) => [x.nom, x.categorie, ...x.lu.etats.map((e) => (ETAT_IMPRESSION[e] ? ETAT_IMPRESSION[e].lib : "")), x.aConfirmer ? "À confirmer" : x.lu.vide ? "Non renseigné" : ""])];
+  const ws = XLSX.utils.aoa_to_sheet(lignes);
+  ws["!cols"] = [{ wch: 34 }, { wch: 18 }, ...ALLERGENES_14.map(() => ({ wch: 9 })), { wch: 14 }];
+  ws["!pageSetup"] = { orientation: "landscape", paperSize: 9, fitToWidth: 1, fitToHeight: 0 };
+  return ws;
+}
+
 const COULEURS_ALLERGENES_COL = ["#B7791F", "#D35400", "#C9A227", "#2874A6", "#8D6E4B", "#6B8E23", "#5B7DB1", "#A0522D", "#16A085", "#B8A100", "#7D9B3A", "#8E7CC3", "#8E44AD", "#117A65"].map((c) => foncerPourTexte(c)); // foncées pour que le texte blanc se lise
 const COULEURS_CATEGORIES_ALLG = ["#2874A6", "#16A085", "#D35400", "#8E44AD", "#B7950B", "#117A65", "#5D6D7E", "#0E7490"];
 
-function BoutonsExport({ titre, colonnes, lignes }) {
+function BoutonsExport({ titre, colonnes, lignes, htmlImpression, feuilleExcel }) {
   const [message, setMessage] = useState("");
   const esc = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const html = () => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font-family:Arial,sans-serif;padding:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#eee}</style></head><body><h1>${esc(titre)}</h1><table><thead><tr>${colonnes.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${lignes.map((l) => `<tr>${l.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+  const html = () => htmlImpression ? htmlImpression() : `<!doctype html><html><head><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font-family:Arial,sans-serif;padding:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#eee}</style></head><body><h1>${esc(titre)}</h1><table><thead><tr>${colonnes.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${lignes.map((l) => `<tr>${l.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
   const imprimer = () => {
     const fr = document.createElement("iframe");
     fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
@@ -13834,7 +13912,9 @@ function BoutonsExport({ titre, colonnes, lignes }) {
   const excel = async () => {
     try {
       const XLSX = await import("xlsx");
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([colonnes, ...lignes]), "Tableau");
+      const wb = XLSX.utils.book_new();
+      const ws = feuilleExcel ? feuilleExcel(XLSX) : XLSX.utils.aoa_to_sheet([colonnes, ...lignes]);
+      XLSX.utils.book_append_sheet(wb, ws, "Tableau");
       XLSX.writeFile(wb, `${nomFichier}.xlsx`); setMessage("Fichier Excel téléchargé.");
     } catch (e) { setMessage("Export Excel impossible ici."); }
   };
@@ -26251,7 +26331,9 @@ function KitchenApp({ identiteExterne } = {}) {
   useEffect(() => {
     if (!modeExterne) return;
     const derive = {};
-    fichesExternes.forEach((f) => { if (f.allergenesConfirmes === false) return; const t = f.allergenesTexte != null ? f.allergenesTexte : (f.allergenes || []).join(", "); if (t) derive[f.nom] = t; });
+    // Toutes les fiches sont reprises, confirmées ou non (20/12) : une fiche non confirmée garde ses allergènes,
+    // affichés « à confirmer » dans le tableau (avant, ils étaient cachés et semblaient avoir disparu).
+    fichesExternes.forEach((f) => { const t = f.allergenesTexte != null ? f.allergenesTexte : texteAllergenesDeFiche(f); if (t) derive[f.nom] = t; });
     setAllergenesPlatsMemoire((prev) => { const next = { ...derive, ...prev }; allergenesPlatsRef.current = next; return next; });
   }, [modeExterne, fichesExternes]);
   const setAllergenesPlatsExterne = useCallback((maj) => {
@@ -26268,6 +26350,11 @@ function KitchenApp({ identiteExterne } = {}) {
     });
   }, [setFichesExternes]);
   const allergenesPlats = modeExterne ? allergenesPlatsMemoire : allergenesPlatsStockes;
+  // Le chef a vérifié les étiquettes : la fiche passe « allergènes confirmés » (enregistré dans la fiche).
+  const confirmerAllergenesPlat = useCallback((nom, texte) => {
+    if (!modeExterne) return;
+    setFichesExternes((liste) => liste.map((f) => (f.nom === nom ? { ...f, allergenesConfirmes: true, allergenesTexte: texte != null ? texte : (allergenesPlatsRef.current[nom] || "") } : f)));
+  }, [modeExterne, setFichesExternes]);
   const setAllergenesPlats = modeExterne ? setAllergenesPlatsExterne : setAllergenesPlatsStockes;
   const [allergenesProduits, setAllergenesProduits] = useStoredOuMemoire("allergenes-produits", {}, modeExterne);
   const [origineProduits, setOrigineProduits] = useStoredOuMemoire("origine-produits", {}, modeExterne);
@@ -27700,7 +27787,7 @@ function KitchenApp({ identiteExterne } = {}) {
         )}
         {bloqueChef && <GardeCodeChef verifierCodeChef={identiteExterne.verifierCodeChef} onAutorise={() => setControleDebloque(true)} onRetour={() => setTab("accueil")} />}
         {(tab === "controle" || (tab === "parametrage" && peutParametrage) || (tab === "historique" && peutHistorique)) && !bloqueChef && (
-          <Controle key={tab} slotMenuParam={tab === "parametrage" ? slotParam : null} onQuitterParam={() => setTab("accueil")} ouvrirPlanning={tab === "parametrage" && peutParametrage ? (cible) => { setPlanningParam((cible === "@reservations" || cible === "reservations") ? "reservations" : "horaires"); } : undefined} planningParam={tab === "parametrage" ? planningParam : null} fermerPlanningParam={() => setPlanningParam(null)} ecranPlanningParam={tab === "parametrage" && planningParam === "horaires" ? <Planning employees={employees} setEmployees={setEmployees} shifts={shifts} setShifts={setShifts} logActivity={logActivitySafe} onBack={() => setPlanningParam(null)} libelleRetour="Retour au Paramétrage" nouvelleBase={modeExterne} horaires={horaires} setHoraires={setHoraires} /> : (tab === "parametrage" && planningParam === "reservations" ? <Reservations reservations={reservations} setReservations={setReservations} currentUserId={currentUserId} employees={employees} logActivity={logActivitySafe} onBack={() => setPlanningParam(null)} libelleRetour="Retour au Paramétrage" /> : null)} modeParametrage={tab === "parametrage"} modeHistorique={tab === "historique"} cibleInit={cibleControleApp} onCibleOuverte={() => setCibleControleApp(null)} exporterSauvegarde={modeExterne ? identiteExterne.exporterSauvegarde : undefined} produitAOuvrirInit={produitAOuvrirApp} onProduitOuvert={() => setProduitAOuvrirApp(null)} remplacantsChef={remplacantsChef} setRemplacantsChef={setRemplacantsChef} commandesHistorique={commandesHistorique} setProduits={setProduits} setEquipementsFroid={setEquipementsFroid} catalogueMaintienChaud={catalogueMaintienChaud} setCatalogueMaintienChaud={setCatalogueMaintienChaud} gestionComptes={identiteExterne && identiteExterne.gestionEquipe} chargerPlanDepart={chargerPlanDepart} employees={employees} setEmployees={setEmployees} tasks={tasks} activityLog={activityLog} tempLogs={tempLogs} huileTests={huileTests} refroidissements={refroidissements} setRefroidissements={setRefroidissements} cuissons={cuissons} preparations={preparations} produits={produits} cleaning={cleaning} setCleaning={setCleaning} protocolesNettoyage={protocolesNettoyage} setProtocolesNettoyage={setProtocolesNettoyage} zonesNettoyage={zonesNettoyage} setZonesNettoyage={setZonesNettoyage} shifts={shifts} setShifts={setShifts} reservations={reservations} cartes={cartes} setCartes={setCartes} setTab={setTab} creerEtiquetteDlc={creerEtiquetteDlc} notificationsFournisseur={notificationsFournisseur} setNotificationsFournisseur={setNotificationsFournisseur} emailsFournisseurs={emailsFournisseurs} setEmailsFournisseurs={setEmailsFournisseurs} alertesControle={alertesControle} setAlertesControle={setAlertesControle} toggleTask={toggleTaskShared} currentUserId={currentUserId} logActivity={logActivitySafe} relevesFroid={relevesFroid} equipementsFroid={equipementsFroid} surveillancesFroid={surveillancesFroid} stock={stock} stockCatalogue={modeExterne && identiteExterne.catalogue ? identiteExterne.catalogue : null} fournisseursCatalogue={modeExterne && identiteExterne.fournisseurs ? identiteExterne.fournisseurs : null} gestionCatalogue={modeExterne && identiteExterne.gestionCatalogue ? identiteExterne.gestionCatalogue : null} setStock={setStock} remarquesChef={remarquesChef} setRemarquesChef={setRemarquesChef} alertesRappelConso={alertesRappelConso} dernierControleRappelConso={dernierControleRappelConso} rappelConsoEnCours={rappelConsoEnCours} onVerifierRappelConso={() => verifierRappelConso(true)} traiterAlerteRappelConso={traiterAlerteRappelConso} majAlerteRappelConso={majAlerteRappelConso} ajouterAlerteRappelManuelle={ajouterAlerteRappelManuelle} receptions={receptions} setReceptions={setReceptions} entriesMaintienChaud={entriesMaintienChaud} fiches={fiches} allergenesPlats={allergenesPlats} setAllergenesPlats={setAllergenesPlats} allergenesProduits={allergenesProduits} setAllergenesProduits={setAllergenesProduits} origineProduits={origineProduits} setOrigineProduits={setOrigineProduits} allergenesStandard={allergenesStandard} setAllergenesStandard={setAllergenesStandard} origineStandard={origineStandard} setOrigineStandard={setOrigineStandard} produitsLotException={produitsLotException} setProduitsLotException={setProduitsLotException} declarationsTiac={declarationsTiac} setDeclarationsTiac={setDeclarationsTiac} fichesCustom={fichesCustom} setFichesCustom={setFichesCustom} reglagesEtablissement={modeExterne ? identiteExterne.reglagesEtablissement : undefined} demandesAjout={modeExterne ? identiteExterne.demandesAjout : undefined} signalerAjout={modeExterne ? identiteExterne.signalerAjout : undefined} />
+          <Controle key={tab} slotMenuParam={tab === "parametrage" ? slotParam : null} onQuitterParam={() => setTab("accueil")} ouvrirPlanning={tab === "parametrage" && peutParametrage ? (cible) => { setPlanningParam((cible === "@reservations" || cible === "reservations") ? "reservations" : "horaires"); } : undefined} planningParam={tab === "parametrage" ? planningParam : null} fermerPlanningParam={() => setPlanningParam(null)} ecranPlanningParam={tab === "parametrage" && planningParam === "horaires" ? <Planning employees={employees} setEmployees={setEmployees} shifts={shifts} setShifts={setShifts} logActivity={logActivitySafe} onBack={() => setPlanningParam(null)} libelleRetour="Retour au Paramétrage" nouvelleBase={modeExterne} horaires={horaires} setHoraires={setHoraires} /> : (tab === "parametrage" && planningParam === "reservations" ? <Reservations reservations={reservations} setReservations={setReservations} currentUserId={currentUserId} employees={employees} logActivity={logActivitySafe} onBack={() => setPlanningParam(null)} libelleRetour="Retour au Paramétrage" /> : null)} modeParametrage={tab === "parametrage"} modeHistorique={tab === "historique"} cibleInit={cibleControleApp} onCibleOuverte={() => setCibleControleApp(null)} exporterSauvegarde={modeExterne ? identiteExterne.exporterSauvegarde : undefined} produitAOuvrirInit={produitAOuvrirApp} onProduitOuvert={() => setProduitAOuvrirApp(null)} remplacantsChef={remplacantsChef} setRemplacantsChef={setRemplacantsChef} commandesHistorique={commandesHistorique} setProduits={setProduits} setEquipementsFroid={setEquipementsFroid} catalogueMaintienChaud={catalogueMaintienChaud} setCatalogueMaintienChaud={setCatalogueMaintienChaud} gestionComptes={identiteExterne && identiteExterne.gestionEquipe} chargerPlanDepart={chargerPlanDepart} employees={employees} setEmployees={setEmployees} tasks={tasks} activityLog={activityLog} tempLogs={tempLogs} huileTests={huileTests} refroidissements={refroidissements} setRefroidissements={setRefroidissements} cuissons={cuissons} preparations={preparations} produits={produits} cleaning={cleaning} setCleaning={setCleaning} protocolesNettoyage={protocolesNettoyage} setProtocolesNettoyage={setProtocolesNettoyage} zonesNettoyage={zonesNettoyage} setZonesNettoyage={setZonesNettoyage} shifts={shifts} setShifts={setShifts} reservations={reservations} cartes={cartes} setCartes={setCartes} setTab={setTab} creerEtiquetteDlc={creerEtiquetteDlc} notificationsFournisseur={notificationsFournisseur} setNotificationsFournisseur={setNotificationsFournisseur} emailsFournisseurs={emailsFournisseurs} setEmailsFournisseurs={setEmailsFournisseurs} alertesControle={alertesControle} setAlertesControle={setAlertesControle} toggleTask={toggleTaskShared} currentUserId={currentUserId} logActivity={logActivitySafe} relevesFroid={relevesFroid} equipementsFroid={equipementsFroid} surveillancesFroid={surveillancesFroid} stock={stock} stockCatalogue={modeExterne && identiteExterne.catalogue ? identiteExterne.catalogue : null} fournisseursCatalogue={modeExterne && identiteExterne.fournisseurs ? identiteExterne.fournisseurs : null} gestionCatalogue={modeExterne && identiteExterne.gestionCatalogue ? identiteExterne.gestionCatalogue : null} setStock={setStock} remarquesChef={remarquesChef} setRemarquesChef={setRemarquesChef} alertesRappelConso={alertesRappelConso} dernierControleRappelConso={dernierControleRappelConso} rappelConsoEnCours={rappelConsoEnCours} onVerifierRappelConso={() => verifierRappelConso(true)} traiterAlerteRappelConso={traiterAlerteRappelConso} majAlerteRappelConso={majAlerteRappelConso} ajouterAlerteRappelManuelle={ajouterAlerteRappelManuelle} receptions={receptions} setReceptions={setReceptions} entriesMaintienChaud={entriesMaintienChaud} fiches={fiches} allergenesPlats={allergenesPlats} setAllergenesPlats={setAllergenesPlats} confirmerAllergenesPlat={confirmerAllergenesPlat} allergenesProduits={allergenesProduits} setAllergenesProduits={setAllergenesProduits} origineProduits={origineProduits} setOrigineProduits={setOrigineProduits} allergenesStandard={allergenesStandard} setAllergenesStandard={setAllergenesStandard} origineStandard={origineStandard} setOrigineStandard={setOrigineStandard} produitsLotException={produitsLotException} setProduitsLotException={setProduitsLotException} declarationsTiac={declarationsTiac} setDeclarationsTiac={setDeclarationsTiac} fichesCustom={fichesCustom} setFichesCustom={setFichesCustom} reglagesEtablissement={modeExterne ? identiteExterne.reglagesEtablissement : undefined} demandesAjout={modeExterne ? identiteExterne.demandesAjout : undefined} signalerAjout={modeExterne ? identiteExterne.signalerAjout : undefined} />
         )}
         {tab === "reservations" && !bloqueChef && (
           <Reservations reservations={reservations} setReservations={setReservations} currentUserId={currentUserId} employees={employees} logActivity={logActivitySafe} onBack={() => { setTab(retourPlanning || "controle"); setRetourPlanning(null); }} />
